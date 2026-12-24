@@ -839,7 +839,7 @@ RP7, µs/step de M1, version de `transformers`, dtype de la fixture RP-1.
 ```bash
 # -i OBLIGATOIRE : sans lui le motif rate « Regis » et « Régis ».
 # Le motif du prénom est volontairement en deux variantes (accentuée et non accentuée).
-grep -rniE "/Users/|([0-9]{1,3}\.){3}[0-9]{1,3}|[a-z0-9._-]+@[a-z0-9.-]+|macmini|r[ée]gis" \
+grep -rniE "/Users/|([0-9]{1,3}\.){3}[0-9]{1,3}|[a-z0-9._-]+@[a-z0-9.-]+|<nom-machine>|r[ée]gis" \
   docs/SAMPLING_RESULTS.md zml_runner/sampling.zig scripts/71_*.py
 
 # PREUVE que le contrôle sait détecter — sinon il ne prouve rien :

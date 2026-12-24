@@ -43,7 +43,7 @@ taggés). Règles non négociables :
 5. **VRAM** : `nvidia-smi --query-compute-apps` avant tout run GPU ; un Ollama résident peut
    occuper la carte (`ollama stop <modèle>`, réversible).
 6. **Anonymisation** : grep avant push
-   (`git grep -nE 'Users/regis|macmini|192\.168' -- ':!docs/superpowers'`).
+   (`git grep -nE 'Users/regis|<nom-machine>|192\.168' -- ':!docs/superpowers'`).
 7. **Branche + PR** : jamais de commit direct sur `main`. Branche **`penalty-phase1`**,
    merge `--no-ff` sur GO Régis.
 8. **Runs distants longs** : `nohup … ; echo DONE rc=$?` + attente de `DONE` — un run libre

@@ -42,7 +42,7 @@ Règles non négociables du repo, toutes déjà payées :
 8. **Runs longs** : `nohup <cmd> > x.out.log 2> x.err.log; echo DONE rc=$?` — jamais en
    avant-plan SSH.
 9. **Grep anonymisation APRÈS la dernière écriture** (leçon incident 10 août) :
-   `git grep -nE 'Users/regis|macmini|192\.168' -- ':!docs/superpowers'` doit être vide
+   `git grep -nE 'Users/regis|<nom-machine>|192\.168' -- ':!docs/superpowers'` doit être vide
    au moment du push, ET re-vérifier les TAGS après toute réécriture d'historique.
 10. **FAIL ⇒ STOP, jamais de requalification à chaud.** Une requalification exige une
     décision Régis écrite (le cas C-K5-F §2bis de la spec est PRÉ-déclaré, lui).
@@ -240,12 +240,12 @@ Le `--assistant1` doit être un texte réellement générable (détokenisé) —
 texte d'un run court quelconque du runner (ou d'un run HF), pas une invention. Exemple :
 
 ```bash
-scp scripts/78_t2_render_oracle.py macmini:/tmp/ && ssh macmini \
+scp scripts/78_t2_render_oracle.py m4-host:/tmp/ && ssh m4-host \
   '~/ml-venvs/g12b/bin/python3 /tmp/78_t2_render_oracle.py --weights ~/ml-data/weights_12b_dq \
    --user1 "My name is Aldebaran and I live in a lighthouse. Tell me a story about my home." \
    --assistant1 "<texte du run A détokenisé>" --user2 "What is my name?" \
    --out /tmp/rendu_tour2_hf.json'
-scp macmini:/tmp/rendu_tour2_hf.json docs/evidence/k5/
+scp m4-host:/tmp/rendu_tour2_hf.json docs/evidence/k5/
 python3 -c "import json; d=json.load(open('docs/evidence/k5/rendu_tour2_hf.json')); print(d['history_rewritten'], d['text_b'][-400:])"
 ```
 
@@ -792,12 +792,12 @@ grep -E "K5:|KVLOAD:|ALLOC-LOOP" $K/pf1_runB.err.log
 
 ```bash
 scp user@gpu-host:/data/gemma4-zml-probe/k5/pf1_outB.safetensors /tmp/
-scp /tmp/pf1_outB.safetensors macmini:/tmp/ && scp scripts/69_u8_gen_oracle.py macmini:/tmp/
-ssh macmini '~/ml-venvs/g12b/bin/python3 /tmp/69_u8_gen_oracle.py \
+scp /tmp/pf1_outB.safetensors m4-host:/tmp/ && scp scripts/69_u8_gen_oracle.py m4-host:/tmp/
+ssh m4-host '~/ml-venvs/g12b/bin/python3 /tmp/69_u8_gen_oracle.py \
   --weights ~/ml-data/weights_12b_dq --compute-fp32 \
   --context-ids /tmp/pf1_outB.safetensors --ctx-from <step_next du run B> \
   --out /tmp/pf1.json'
-scp macmini:/tmp/pf1.json docs/evidence/k5/
+scp m4-host:/tmp/pf1.json docs/evidence/k5/
 ```
 
 - [ ] **Step 7.4 : verdict machine + discriminance**
@@ -921,14 +921,14 @@ md5sum ./bazel-bin/examples/rqz/gemma4_g12auto >> $K/pf3_runB.err.log
 # M1 — rapatrier PUIS pousser vers M4 (chaîne complète, patron Task 7.3) :
 scp user@gpu-host:/data/gemma4-zml-probe/k5/pf3_outB.safetensors /tmp/
 scp user@gpu-host:/data/gemma4-zml-probe/k5/pf3_runB.err.log docs/evidence/k5/
-scp /tmp/pf3_outB.safetensors macmini:/tmp/
+scp /tmp/pf3_outB.safetensors m4-host:/tmp/
 # M4 — nohup OBLIGATOIRE : prefill fp32 CPU à T≈1078 ≈ 15× l'oracle du scénario court
 # (grandeur prédite spec §2bis) :
-ssh macmini 'nohup ~/ml-venvs/g12b/bin/python3 /tmp/69_u8_gen_oracle.py \
+ssh m4-host 'nohup ~/ml-venvs/g12b/bin/python3 /tmp/69_u8_gen_oracle.py \
   --weights ~/ml-data/weights_12b_dq --compute-fp32 \
   --context-ids /tmp/pf3_outB.safetensors --ctx-from <step_next du run B> \
   --out /tmp/pf3.json > /tmp/pf3_oracle.log 2>&1; echo DONE rc=$?'
-scp macmini:/tmp/pf3.json docs/evidence/k5/
+scp m4-host:/tmp/pf3.json docs/evidence/k5/
 # M1 :
 python3 scripts/80_pf1_bridge.py docs/evidence/k5/pf3.json docs/evidence/k5/pf3_runB.err.log
 python3 -c "import json; print(json.load(open('docs/evidence/k5/pf3.json'))['window'])"
@@ -1026,7 +1026,7 @@ git tag gate/pf4-pass && git push origin k5-prefill-partiel gate/pf4-pass
 - [ ] **Step 11.5 : grep anonymisation APRÈS la dernière écriture, PR, tags**
 
 ```bash
-git grep -nE 'Users/regis|macmini|192\.168' -- ':!docs/superpowers'   # DOIT être vide
+git grep -nE 'Users/regis|<nom-machine>|192\.168' -- ':!docs/superpowers'   # DOIT être vide
 git push origin k5-prefill-partiel
 gh pr create --title "K5 : prefill partiel — reprendre un cache et feeder un prompt neuf" \
   --body "7 gates verts (PF0-PF6), spec 2026-08-10-k5-prefill-partiel-design.md, M-K5-1 publiée.
